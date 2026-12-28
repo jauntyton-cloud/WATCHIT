@@ -1,31 +1,19 @@
 # WATCHIT
 
-A responsive static movie discovery and watchlist app. No build step or server-side credential is required.
+Static, responsive film and TV discovery/watchlist interface. No build step, backend, or bundled API secret. Open `index.html` or use any static host.
 
-## Run locally
+## Search & detail
 
-Open `index.html` in a modern browser, or serve this folder with any static HTTP server (for example, `python -m http.server 8000`). The app starts in a clearly labeled demo mode and works without a TMDB credential.
+Without credentials, WATCHIT has a limited sample catalog (9 films and 3 series); search only checks that sample. Add your own TMDB credential in settings for full movie + TV multi-search, title details, cast, clips, South African provider listings, and TV season/episode lists. TMDB is metadata, not a source of movie or episode streams. Listings may be incomplete; verify access and rights with each provider. This product uses TMDB and is not endorsed or certified by TMDB.
 
-## Live TMDB data
+Credential and favorites are stored in localStorage on this device. Browser storage is not a secure vault; v3 keys appear in TMDB request URLs. Do not use a shared or untrusted device. No API key belongs in the project files.
 
-1. Create your own TMDB API credential using the [official getting started guide](https://developer.themoviedb.org/docs/getting-started).
-2. Open **TMDB settings** in WATCHIT and choose whether you supplied a v3 API key or v4 API Read Access Token.
-3. Paste it in the password field and choose **Save & load films**.
+## Playback and downloads
 
-The credential is stored only in that browser's `localStorage`; this project contains no TMDB key. A v3 key is included as a query parameter in requests to TMDB. A v4 token is sent in an `Authorization: Bearer` header. Because this is a client-side app, browser storage is not a secure secrets vault. Use only a credential that is appropriate to store on that device. **Remove key** clears the saved value.
+WATCHIT does not host commercial movies or series or bypass DRM/paywalls. On a title page, you can enter a direct HTTPS URL ending in `.mp4` or `.webm` only for media you own or are authorized to access. The Play button uses native browser video controls; **Download authorized file** opens the direct URL in a new tab. The host may choose inline playback or block downloads, so use the browser's own save option if available. A file URL is not supplied by TMDB, and no provider listing means a download link.
 
-## Demo catalog
+The separate Big Buck Bunny sample can be played or downloaded from `https://archive.org/download/BigBuckBunny_328/BigBuckBunny_512kb.mp4`. Attribution: Blender Foundation, *Big Buck Bunny*, [peach.blender.org](https://peach.blender.org/), Creative Commons Attribution 3.0 (CC BY 3.0). Playback/download depends on the remote host and browser.
 
-The starter catalog has TMDB movie IDs, poster/backdrop image paths, sample ratings, and sample descriptions. Demo entries are visibly marked. Add your own credential to replace these with TMDB's live Trending, Popular, Top Rated, and movie search results.
+## Safety
 
-## Favorites
-
-Saved movie IDs are held in this browser's local storage and are not synced between devices.
-
-## External playback and rights
-
-The Play action opens `https://framextv.cc/embed/{tmdbId}` in a lazy-created iframe only after an explicit click. WATCHIT does not host video or verify FrameXTV playback availability, licensing, or rights. The user must have the right to access any content they play. The iframe uses the documented public embed URL; no app credentials or access controls are extracted or bypassed.
-
-## Attribution
-
-This product uses the TMDB API but is not endorsed or certified by TMDB. The footer links to TMDB and its developer documentation and displays the TMDB logo.
+Remote text is inserted as text, not HTML. Outbound links are HTTPS-checked, TMDB image paths are validated, and user media URLs must be HTTPS with an `.mp4`/`.webm` path. Third-party server behavior cannot be guaranteed.
