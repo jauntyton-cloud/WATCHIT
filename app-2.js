@@ -1,43 +1,7 @@
-  function createCard(movie) {
-    const article = document.createElement('article'); article.className = 'movie-card';
-    const open = document.createElement('button'); open.type = 'button'; open.className = 'card-main'; open.setAttribute('aria-label', `View details for ${movie.title}`); open.addEventListener('click', () => openDetails(movie));
-    const posterWrap = document.createElement('div'); posterWrap.className = 'poster-wrap'; posterWrap.append(posterImage(movie));
-    const top = document.createElement('div'); top.className = 'card-topline';
-    if (movie.demo) { const chip = document.createElement('span'); chip.className = 'demo-chip'; chip.textContent = 'DEMO'; top.append(chip); }
-    if (movie.vote_average > 0) { const rating = document.createElement('span'); rating.className = 'rating-pill'; rating.textContent = `★ ${movie.vote_average.toFixed(1)}`; top.append(rating); }
-    posterWrap.append(top);
-    const copy = document.createElement('div'); copy.className = 'card-copy'; const title = document.createElement('p'); title.className = 'card-title'; title.textContent = movie.title;
-    const year = document.createElement('p'); year.className = 'card-year'; year.textContent = movie.release_date ? movie.release_date.slice(0, 4) : 'Release date unavailable'; copy.append(title, year); open.append(posterWrap, copy);
-    const fav = document.createElement('button'); fav.type = 'button'; fav.className = 'favorite-toggle'; fav.textContent = favorites.has(movie.id) ? '✓' : '+'; fav.setAttribute('aria-pressed', String(favorites.has(movie.id))); fav.setAttribute('aria-label', `${favorites.has(movie.id) ? 'Remove' : 'Add'} ${movie.title} ${favorites.has(movie.id) ? 'from' : 'to'} your list`); fav.addEventListener('click', event => { event.stopPropagation(); toggleFavorite(movie); });
-    article.append(open, fav); return article;
-  }
-  function renderRow(id, movies) { const node = $(id); node.replaceChildren(...movies.map(createCard)); }
-  function renderGrid(node, movies) { node.replaceChildren(...movies.map(createCard)); }
-  function favoriteList() { return [...favorites].map(id => catalog.get(Number(id))).filter(Boolean); }
-  function updateFavoriteCount() { const count = favorites.size; els.favCount.textContent = String(count); els.favCount.setAttribute('aria-label', `${count} saved ${count === 1 ? 'movie' : 'movies'}`); }
-  function toggleFavorite(movie) {
-    if (favorites.has(movie.id)) favorites.delete(movie.id); else { favorites.add(movie.id); catalog.set(movie.id, movie); }
-    writeStorage(FAVORITES_KEY, favoriteList()); updateFavoriteCount(); renderFavorites();
-    if (activeDetail && activeDetail.id === movie.id) updateDetailFavorite();
-    if (activeView === 'search') runSearch(els.searchInput.value, false);
-  }
-  function renderFavorites() { const list = favoriteList(); renderGrid(els.favoritesGrid, list); els.favoritesEmpty.hidden = list.length !== 0; }
-  function showView(view) {
-    activeView = view;
-    document.querySelectorAll('.nav-link').forEach(button => { const selected = button.dataset.view === view; button.classList.toggle('is-active', selected); if (selected) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); });
-    const searching = view === 'search'; els.searchSection.hidden = !searching; els.favoritesView.hidden = view !== 'favorites';
-    els.home.hidden = searching || view === 'favorites'; els.popularSection.hidden = els.home.hidden; els.topSection.hidden = els.home.hidden; els.hero.hidden = view === 'favorites' || searching;
-    if (view === 'favorites') renderFavorites();
-  }
-  function setHero(movie) {
-    featured = movie; els.heroTitle.textContent = movie.title; els.heroDesc.textContent = movie.overview || 'Discover a story worth settling in for.'; els.heroYear.textContent = movie.release_date ? movie.release_date.slice(0, 4) : (movie.demo ? 'DEMO CATALOG' : 'FEATURED FILM');
-    const backdrop = imageUrl(movie.backdrop_path || movie.poster_path, 'w1280'); els.hero.style.setProperty('--hero-image', backdrop ? `url("${backdrop}")` : 'linear-gradient(115deg,#1e242d,#171016)');
-    els.heroSave.textContent = favorites.has(movie.id) ? '✓ In my list' : '＋ My list';
-  }
-  function openDetails(movie) {
-    activeDetail = movie; els.detailsTitle.textContent = movie.title; els.detailsOverview.textContent = movie.overview || 'No synopsis is available for this film yet.';
-    const year = movie.release_date ? movie.release_date.slice(0, 4) : 'Year unavailable'; const rating = movie.vote_average > 0 ? `★ ${movie.vote_average.toFixed(1)} / 10` : 'Rating unavailable';
-    els.detailsMeta.textContent = `${year}  ·  ${rating}${movie.demo ? '  ·  SAMPLE FILM' : ''}  ·  TMDB ID ${movie.id}`;
-    const backdrop = imageUrl(movie.backdrop_path || movie.poster_path, 'w1280'); els.detailsBackdrop.style.backgroundImage = backdrop ? `url("${backdrop}")` : 'linear-gradient(135deg,#262933,#15151a)'; updateDetailFavorite(); els.details.showModal();
-  }
-  function updateDetailFavorite() { if (!activeDetail) return; const saved = favorites.has(activeDetail.id); els.detailsFavorite.textContent = saved ? '✓  Remove from my list' : '＋  Add to my list'; els.detailsFavorite.setAttribute('aria-pressed', String(saved)); }
+function card(m){const article=document.createElement('article');article.className='card';const open=document.createElement('button');open.className='card-open';open.type='button';open.setAttribute('aria-label','Open '+m.title);open.addEventListener('click',()=>openDetails(m));const box=document.createElement('div');box.className='poster-box';if(m.poster_path){const im=document.createElement('img');im.loading='lazy';im.alt=m.title+' poster';im.src=imgUrl(m.poster_path);im.onerror=()=>{im.remove();box.setAttribute('aria-label','Poster unavailable')};box.append(im)}if(m.vote_average){const b=document.createElement('span');b.className='badge';b.textContent='★ '+m.vote_average.toFixed(1);box.append(b)}const copy=document.createElement('div');copy.className='card-copy';const title=document.createElement('p');title.className='card-title';title.textContent=m.title;const year=document.createElement('p');year.className='card-year';year.textContent=(m.media_type==='tv'?'TV · ':'')+((m.release_date||'').slice(0,4)||'Year unavailable');copy.append(title,year);open.append(box,copy);const fav=document.createElement('button');fav.className='fav';fav.type='button';fav.textContent=favorites.has(mediaKey(m))?'✓':'+';fav.setAttribute('aria-pressed',String(favorites.has(mediaKey(m))));fav.setAttribute('aria-label',(favorites.has(mediaKey(m))?'Remove ':'Save ')+m.title);fav.addEventListener('click',e=>{e.stopPropagation();toggleFav(m)});article.append(open,fav);return article}
+function render(node,arr){node.replaceChildren(...arr.map(card))}function favoriteList(){return [...favorites].map(k=>catalog.get(k)).filter(Boolean)}function drawFavorites(){render($('favorites-grid'),favoriteList());$('favorites-empty').hidden=favorites.size>0}
+function updateFavCount(){$('fav-count').textContent=String(favorites.size)}function toggleFav(m){const key=mediaKey(m);if(favorites.has(key))favorites.delete(key);else{favorites.add(key);catalog.set(key,m)}storageSet('watchit.favorites.v2',favoriteList());updateFavCount();drawFavorites();if(active&&mediaKey(active)===key)detailFavorite();if(view==='search')runSearch($('search').value,false)}
+function showView(v){if(v!=='search'&&controller){searchSeq++;controller.abort();controller=null}view=v;document.querySelectorAll('.nav').forEach(b=>{b.classList.toggle('active',b.dataset.view===v);if(b.dataset.view===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('hero').hidden=v!=='home';$('home-view').hidden=v!=='home';$('search-view').hidden=v!=='search';$('favorites-view').hidden=v!=='favorites';$('detail-page').hidden=v!=='detail';$('player-view').hidden=v!=='player';if(v==='favorites')drawFavorites()}
+function setHero(m){catalog.set(mediaKey(m),m);activeHero=m;$('hero-title').textContent=m.title;$('hero-copy').textContent=m.overview||'Discover a story worth settling in for.';$('hero-meta').textContent=(m.release_date||'SAMPLE CATALOG').slice(0,4)+(m.demo?' · SAMPLE DATA':' · TMDB');const p=imgUrl(m.backdrop_path,'w1280');if(p)$('hero').style.backgroundImage=`linear-gradient(90deg,#08090bf2,#08090b88 58%,#08090b20),linear-gradient(0deg,#09090b,transparent 52%),url("${p}")`;else $('hero').style.backgroundImage=''}
+function openDetails(m){returnView=view==='detail'||view==='player'?'home':view;active=m;showView('detail');$('media-url').value=savedMedia()[mediaKey(m)]||savedMedia()[String(m.id)]||'';$('detail-kind').textContent=m.media_type==='tv'?'SERIES GUIDE':'FILM GUIDE';$('detail-title').textContent=m.title;$('detail-overview').textContent=m.overview||'Synopsis not provided.';$('detail-meta').textContent=[(m.release_date||'').slice(0,4)||'Year unavailable',m.vote_average?'★ '+m.vote_average.toFixed(1)+'/10':'Rating unavailable',m.demo?'SAMPLE DATA':(m.media_type==='tv'?'TV':'FILM')+' TMDB ID '+m.id].join('  ·  ');const p=imgUrl(m.backdrop_path,'w1280');$('detail-backdrop').style.backgroundImage=p?`url("${p}")`:'';$('cast-list').replaceChildren();$('providers').replaceChildren();$('videos').replaceChildren();$('seasons').replaceChildren();$('season-episodes').replaceChildren();$('tv-season-box').hidden=m.media_type!=='tv';$('provider-note').textContent='Checking South African listings…';$('play-note').textContent='WATCHIT does not supply commercial film or series streams.';detailFavorite();detailsFor(m)}
+function detailFavorite(){$('detail-fav').textContent=active&&favorites.has(mediaKey(active))?'✓ Remove from my list':'＋ My list';$('detail-fav').setAttribute('aria-pressed',String(active&&favorites.has(mediaKey(active))))}
