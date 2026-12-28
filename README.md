@@ -1,2 +1,2 @@
 # WATCHIT
-WATCHIT: a cinematic movie discovery web app
+A movie discovery web app.
